@@ -1,123 +1,281 @@
-# Cardiovascular Risk Predictor and Symptom Checker
+# ❤️ Cardiovascular Risk Predictor & Symptom Checker
 
-A Streamlit web app for educational health screening. Users can enter symptoms to get possible condition suggestions and doctor consultation advice. The app also includes a cardiovascular disease risk predictor using a CNN-LSTM model.
+An interactive healthcare web application built using Streamlit and Machine Learning for educational health screening and cardiovascular disease risk prediction.
 
-## Features
+The platform allows users to:
+- Check symptoms and possible health conditions
+- Predict cardiovascular disease (CVD) risk
+- Receive health guidance and consultation recommendations
+- Explore health analytics through an interactive dashboard
 
-- Symptom checker with possible disease suggestions
-- Doctor consultation guidance for every result
-- Emergency warning for serious symptoms such as chest pain or shortness of breath
-- Manual cardiovascular risk prediction form
-- Voice input support when optional packages/API keys are configured
-- Camera input placeholder for future medical report/photo features
-- Health dashboard with targets, tips, and trusted health resources
+---
 
-## Important Disclaimer
+# 🌐 Live Demo
 
-This project is for educational purposes only. It does not provide a confirmed medical diagnosis and must not replace professional medical advice. Users should consult a qualified doctor before making health decisions or taking medicine.
+https://cvd-risk-predictor-2jc9.onrender.com
 
-## Tech Stack
+---
 
-- Python
-- Streamlit
-- TensorFlow/Keras
-- NumPy
-- Scikit-learn
-- Joblib
-- Google Gemini API, optional
+# 📌 Features
 
-## Project Files
+## 🩺 Symptom Checker
+- Enter symptoms in natural language
+- Get possible disease suggestions
+- Receive doctor consultation recommendations
+- Emergency alerts for serious symptoms such as:
+  - Chest pain
+  - Shortness of breath
+  - Severe dizziness
+  - Sweating with discomfort
+
+---
+
+## ❤️ Cardiovascular Risk Prediction
+- Manual health parameter input
+- Machine Learning-based CVD risk assessment
+- Real-time prediction results
+- Risk insights and preventive recommendations
+
+---
+
+## 📊 Health Dashboard
+- Interactive health analytics
+- Health improvement tips
+- Lifestyle recommendations
+- Trusted healthcare resources
+
+---
+
+## 🎤 Optional Voice Input
+Voice-based symptom extraction is supported when Gemini API configuration is enabled.
+
+---
+
+# ⚠️ Important Disclaimer
+
+This project is developed for educational and research purposes only.
+
+The application does not provide a confirmed medical diagnosis and should not replace professional medical advice, diagnosis, or treatment. Users should always consult a qualified healthcare professional before making medical decisions.
+
+---
+
+# 🧠 Workflow
 
 ```text
-app.py                         Main Streamlit app
-requirements.txt               Python dependencies
-my_cnn_lstm_model.keras        Trained CVD prediction model
-my_scaler.joblib               Feature scaler
-.streamlit/config.toml         Streamlit theme/config
-run_app.bat                    Windows local launcher
-PUBLIC_DEPLOYMENT_STEPS.md     Public deployment guide
+User Input
+   ↓
+Data Preprocessing
+   ↓
+Machine Learning Prediction
+   ↓
+Risk Analysis
+   ↓
+Interactive Result Dashboard
 ```
 
-## Run Locally
+---
 
-Clone the repository and install dependencies:
+# 🛠️ Tech Stack
+
+## Frontend
+- Streamlit
+- HTML
+- CSS
+
+## Backend
+- Python
+
+## Machine Learning
+- TensorFlow / Keras
+- Scikit-learn
+- NumPy
+- Pandas
+- Joblib
+
+## Deployment
+- Docker
+- Render
+- GitHub
+
+## Optional AI Integration
+- Google Gemini API
+
+---
+
+# 📂 Project Structure
+
+```text
+cvd-risk-predictor/
+│
+├── app.py
+├── requirements.txt
+├── Dockerfile
+├── README.md
+├── my_cnn_lstm_model.keras
+├── my_scaler.joblib
+├── .streamlit/
+├── assets/
+└── static/
+```
+
+---
+
+# 🚀 Run Locally
+
+## 1. Clone Repository
+
+```bash
+git clone https://github.com/priyanshumeena144-bot/cvd-risk-predictor.git
+```
+
+---
+
+## 2. Navigate to Project Folder
+
+```bash
+cd cvd-risk-predictor
+```
+
+---
+
+## 3. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Run the app:
+---
+
+## 4. Run Application
 
 ```bash
-python -m streamlit run app.py
+streamlit run app.py
 ```
 
-Open:
+---
+
+## 5. Open in Browser
 
 ```text
 http://127.0.0.1:8501
 ```
 
-On Windows, you can also double-click:
+---
 
-```text
-run_app.bat
+# 🐳 Docker Deployment
+
+## Build Docker Image
+
+```bash
+docker build -t cvd-risk-predictor .
 ```
 
-Keep the terminal window open while using the website.
+---
 
-## Public Deployment
+## Run Docker Container
 
-To make the website available for everyone, deploy it on Streamlit Community Cloud:
-
-1. Push this repository to GitHub.
-2. Go to https://share.streamlit.io
-3. Click New app.
-4. Select this repository.
-5. Set the main file path to:
-
-```text
-app.py
+```bash
+docker run -p 8501:8501 cvd-risk-predictor
 ```
 
-6. Click Deploy.
+---
 
-Streamlit will create a public link like:
+# ☁️ Deployment
 
-```text
-https://your-app-name.streamlit.app
-```
+The application is successfully deployed on Render.
 
-Share that link with your teacher or anyone else.
+## Live Website
 
-## Optional Gemini Setup
+https://cvd-risk-predictor-2jc9.onrender.com
 
-The app works without Gemini. If you want voice AI extraction, add this secret in Streamlit Cloud or `.streamlit/secrets.toml` locally:
+---
+
+# 🔑 Optional Gemini API Setup
+
+The application works without Gemini integration.
+
+For voice-based AI extraction, add the following secret:
+
+## `.streamlit/secrets.toml`
 
 ```toml
 GEMINI_API_KEY = "your_api_key_here"
 ```
 
-Without this key, the Symptom Checker and Manual Form still work normally.
+Without this key, the Symptom Checker and CVD Prediction modules still function normally.
 
-## Symptom Checker Examples
+---
 
-Try symptoms like:
+# 🧪 Example Symptoms
+
+Try inputs such as:
 
 ```text
-fever, cough, body pain, headache
+fever, cough, headache, body pain
 ```
 
-or:
+or
 
 ```text
 chest pain, shortness of breath, sweating
 ```
 
-The app will show possible conditions and advise whether the user should consult a doctor or seek urgent care.
+The system will provide:
+- Possible condition suggestions
+- Health guidance
+- Consultation recommendations
 
-## GitHub Repository
+---
 
-```text
+# 📸 Screenshots
+
+## Homepage
+Add homepage screenshot here.
+
+## Symptom Checker
+Add symptom checker screenshot here.
+
+## Risk Prediction Dashboard
+Add dashboard screenshot here.
+
+## Prediction Result
+Add prediction result screenshot here.
+
+---
+
+# 📈 Future Improvements
+
+- User authentication
+- PDF health report generation
+- Multi-disease prediction
+- Improved AI chatbot assistance
+- Mobile optimization
+- Advanced analytics dashboard
+
+---
+
+# 👨‍💻 Developer
+
+## Priyanshu Meena
+
+Software Engineering Student  
+Delhi Technological University (DTU)
+
+GitHub:
+https://github.com/priyanshumeena144-bot
+
+---
+
+# ⭐ Support
+
+If you found this project useful:
+
+- Star the repository
+- Share feedback
+- Connect on LinkedIn
+
+---
+
+# 🔗 GitHub Repository
+
 https://github.com/priyanshumeena144-bot/cvd-risk-predictor
-```
