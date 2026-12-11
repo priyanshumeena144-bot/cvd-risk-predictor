@@ -13,4 +13,4 @@ RUN npm install -g http-server
 EXPOSE 8080
 
 # Run server
-CMD ["http-server", "-p", "8080", "--gzip"]
+CMD ["http-server", "-p", "8080", "--gzip", "-c3600"]

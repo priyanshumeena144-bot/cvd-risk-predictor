@@ -1,66 +1,73 @@
 // =====================================
-// Authentication Logic
+// Optional Authentication Modal Logic
 // =====================================
 
-// Toggle between Login and Register
-function toggleAuth() {
-    const loginPage = document.getElementById('loginPage');
-    const registerPage = document.getElementById('registerPage');
-
-    loginPage.classList.toggle('active');
-    registerPage.classList.toggle('active');
+function openAuthModal(mode = 'login') {
+    const modal = document.getElementById('authModal');
+    if (!modal) return;
+    modal.style.display = 'flex';
+    switchAuthMode(mode);
 }
 
-// Handle Login
+function closeAuthModal() {
+    const modal = document.getElementById('authModal');
+    if (modal) modal.style.display = 'none';
+}
+
+function switchAuthMode(mode) {
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const loginTab = document.getElementById('authTabLogin');
+    const regTab = document.getElementById('authTabRegister');
+
+    if (mode === 'register') {
+        loginForm.style.display = 'none';
+        registerForm.style.display = 'block';
+        loginTab.classList.remove('active');
+        regTab.classList.add('active');
+    } else {
+        loginForm.style.display = 'block';
+        registerForm.style.display = 'none';
+        loginTab.classList.add('active');
+        regTab.classList.remove('active');
+    }
+}
+
 async function handleLogin(event) {
     event.preventDefault();
-
-    const email = document.getElementById('loginEmail').value;
+    const email = document.getElementById('loginEmail').value.trim();
     const password = document.getElementById('loginPassword').value;
 
-    showLoading(true);
-
+    showLoading(true, 'Signing in...');
     try {
         const response = await fetch(`${API_BASE}/auth/login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email, password })
         });
-
         const data = await response.json();
 
         if (response.ok) {
-            // Save token
             localStorage.setItem('token', data.token);
             localStorage.setItem('user', JSON.stringify(data.user));
-
-            // Show success message
-            showToast('Login successful!', 'success');
-
-            // Transition to app
-            setTimeout(() => {
-                document.getElementById('authContainer').style.display = 'none';
-                document.getElementById('appContainer').style.display = 'block';
-                loadDashboard();
-            }, 500);
+            closeAuthModal();
+            updateAuthUI();
+            loadDashboard();
+            showToast('Signed in successfully!', 'success');
         } else {
             showToast(data.message || 'Login failed', 'error');
         }
-    } catch (error) {
-        console.error('Login error:', error);
-        showToast('Connection error. Please try again.', 'error');
+    } catch (err) {
+        showToast('Connection error during login', 'error');
     }
-
     showLoading(false);
 }
 
-// Handle Register
 async function handleRegister(event) {
     event.preventDefault();
-
-    const firstName = document.getElementById('regFirstName').value;
-    const lastName = document.getElementById('regLastName').value;
-    const email = document.getElementById('regEmail').value;
+    const firstName = document.getElementById('regFirstName').value.trim();
+    const lastName = document.getElementById('regLastName').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
     const password = document.getElementById('regPassword').value;
     const confirmPassword = document.getElementById('regConfirmPassword').value;
 
@@ -69,8 +76,7 @@ async function handleRegister(event) {
         return;
     }
 
-    showLoading(true);
-
+    showLoading(true, 'Creating account...');
     try {
         const response = await fetch(`${API_BASE}/auth/register`, {
             method: 'POST',
@@ -82,52 +88,44 @@ async function handleRegister(event) {
                 password
             })
         });
-
         const data = await response.json();
 
         if (response.ok) {
-            showToast('Registration successful! Please login.', 'success');
-            toggleAuth();
-            // Clear form
-            document.getElementById('regFirstName').value = '';
-            document.getElementById('regLastName').value = '';
-            document.getElementById('regEmail').value = '';
-            document.getElementById('regPassword').value = '';
-            document.getElementById('regConfirmPassword').value = '';
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('user', JSON.stringify(data.user));
+            closeAuthModal();
+            updateAuthUI();
+            showToast('Account created & signed in!', 'success');
         } else {
             showToast(data.message || 'Registration failed', 'error');
         }
-    } catch (error) {
-        console.error('Register error:', error);
-        showToast('Connection error. Please try again.', 'error');
+    } catch (err) {
+        showToast('Connection error during registration', 'error');
     }
-
     showLoading(false);
 }
 
-// Logout
 function logout() {
-    if (confirm('Are you sure you want to logout?')) {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-        document.getElementById('authContainer').style.display = 'block';
-        document.getElementById('appContainer').style.display = 'none';
-        showToast('Logged out successfully', 'success');
-        cleanup3DScene();
-    }
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    updateAuthUI();
+    showToast('Signed out', 'success');
 }
 
-// Check if user is logged in
-function checkAuth() {
+function updateAuthUI() {
     const token = localStorage.getItem('token');
-    if (!token) {
-        document.getElementById('authContainer').style.display = 'block';
-        document.getElementById('appContainer').style.display = 'none';
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    const guestActions = document.getElementById('guestActions');
+    const userActions = document.getElementById('userActions');
+    const navUserName = document.getElementById('navUserName');
+
+    if (token && user.email) {
+        if (guestActions) guestActions.style.display = 'none';
+        if (userActions) userActions.style.display = 'flex';
+        const displayName = [user.first_name, user.last_name].filter(Boolean).join(' ') || user.username || user.email;
+        if (navUserName) navUserName.textContent = displayName;
     } else {
-        document.getElementById('authContainer').style.display = 'none';
-        document.getElementById('appContainer').style.display = 'block';
+        if (guestActions) guestActions.style.display = 'flex';
+        if (userActions) userActions.style.display = 'none';
     }
 }
-
-// Check auth on page load
-document.addEventListener('DOMContentLoaded', checkAuth);

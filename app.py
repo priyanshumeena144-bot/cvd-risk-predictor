@@ -4,7 +4,6 @@ import numpy as np
 import json
 import os
 from datetime import datetime
-from tensorflow import keras
 try:
     from streamlit_mic_recorder import speech_to_text
 except ModuleNotFoundError:
@@ -111,6 +110,8 @@ st.markdown("""
 # ─────────────────────────────────────────
 @st.cache_resource
 def load_assets():
+    from tensorflow import keras
+
     scaler = joblib.load('my_scaler.joblib')
     model = keras.models.load_model('my_cnn_lstm_model.keras')
     return scaler, model
@@ -127,8 +128,12 @@ except (FileNotFoundError, st.errors.StreamlitSecretNotFoundError):
     pass
 
 if gemini_api_key:
-    genai.configure(api_key=gemini_api_key)
-    ai_model = genai.GenerativeModel('gemini-pro')
+    @st.cache_resource
+    def load_gemini_model(api_key):
+        genai.configure(api_key=api_key)
+        return genai.GenerativeModel('gemini-1.5-flash')
+
+    ai_model = load_gemini_model(gemini_api_key)
 else:
     st.warning("Gemini API key is missing. Voice AI extraction is disabled, but the Symptom Checker and Manual Form still work.")
     ai_model = None
@@ -149,6 +154,7 @@ def extract_features_with_ai(user_text):
     text = response.text.strip().replace("```", "").replace("python", "").strip()
     return json.loads(text)
 
+@st.cache_data(show_spinner=False)
 def make_prediction(features_list):
     """Predicts CVD risk probability from input features"""
     features_np = np.array(features_list).reshape(1, -1)
@@ -396,6 +402,7 @@ SYMPTOM_OPTIONS = sorted({
     for symptom in rule["symptoms"]
 }.union(EMERGENCY_SYMPTOMS))
 
+@st.cache_data(show_spinner=False)
 def predict_from_symptoms(selected_symptoms, free_text):
     """Return possible diseases using simple symptom matching."""
     normalized_text = free_text.lower()

@@ -1,0 +1,16 @@
+{
+  "name": "CardioGuard AI — Cardiovascular Risk Suite",
+  "short_name": "CardioGuard AI",
+  "description": "AI-powered 10-year cardiovascular risk prediction, Explainable AI, What-If prevention simulator, and symptom triage.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#e11d48",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23e11d48'/%3E%3Cpath d='M24 102h30l18-42 24 78 18-54 12 18h42' fill='none' stroke='white' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}

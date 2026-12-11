@@ -66,6 +66,17 @@ run_app.bat
 
 Keep the terminal window open while using the website.
 
+## Fast Public Demo
+
+To create a temporary public website link from this laptop, double-click:
+
+```text
+run_public_tunnel.bat
+```
+
+Copy the `https://...lhr.life` URL shown in the window. Keep the window open
+while sharing the website.
+
 ## Public Deployment
 
 To make the website available for everyone, deploy it on Streamlit Community Cloud:

@@ -1,411 +1,829 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>❤️ CVD Risk Predictor - 3D Health Assessment</title>
+    <meta name="theme-color" content="#e11d48">
+    <title>CardioGuard AI — Clinical Cardiovascular Risk Suite</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e11d48'/%3E%3Cpath d='M4 17h5l3-7 4 13 3-9 2 3h7' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="styles.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
 </head>
 <body>
-    <div id="app">
-        <!-- Navigation -->
-        <nav class="navbar">
-            <div class="navbar-container">
-                <div class="navbar-brand">
-                    <div class="logo-3d">❤️</div>
-                    <h1>CVD Predictor 3D</h1>
+    <div class="app-shell">
+        <!-- Left SaaS Navigation Sidebar -->
+        <aside class="sidebar" id="appSidebar">
+            <div class="brand-header" onclick="switchWorkspace('patient')">
+                <div class="brand-mark" aria-hidden="true">
+                    <i data-lucide="heart-pulse"></i>
                 </div>
-                <ul class="navbar-menu" id="navMenu">
-                    <li><a href="#" onclick="navigate('dashboard')" class="nav-link active">Dashboard</a></li>
-                    <li><a href="#" onclick="navigate('predict')" class="nav-link">Predict</a></li>
-                    <li><a href="#" onclick="navigate('analytics')" class="nav-link">Analytics</a></li>
-                    <li><a href="#" onclick="navigate('profile')" class="nav-link">Profile</a></li>
-                    <li><a href="#" onclick="logout()" class="btn-logout">Logout</a></li>
-                </ul>
-                <div class="hamburger" id="hamburger">
-                    <span></span>
-                    <span></span>
-                    <span></span>
+                <div>
+                    <div class="brand-title">CardioGuard AI</div>
+                    <div class="brand-tag">CNN-LSTM Clinical Suite</div>
                 </div>
             </div>
-        </nav>
 
-        <!-- Main Content -->
-        <main class="main-content">
-            <!-- Auth Container -->
-            <div id="authContainer" class="auth-section">
-                <!-- Login Page -->
-                <div id="loginPage" class="page active">
-                    <div class="auth-bg">
-                        <canvas id="authCanvas"></canvas>
-                    </div>
-                    <div class="auth-container">
-                        <div class="auth-card">
-                            <div class="auth-header">
-                                <h2>Welcome Back</h2>
-                                <p>Login to your CVD Risk Predictor account</p>
-                            </div>
-                            <form onsubmit="handleLogin(event)">
-                                <div class="form-group">
-                                    <label for="loginEmail">Email</label>
-                                    <input type="email" id="loginEmail" required placeholder="your@email.com">
-                                </div>
-                                <div class="form-group">
-                                    <label for="loginPassword">Password</label>
-                                    <input type="password" id="loginPassword" required placeholder="••••••••">
-                                </div>
-                                <button type="submit" class="btn-primary btn-login">Login</button>
-                            </form>
-                            <p class="auth-toggle">Don't have an account? <a href="#" onclick="toggleAuth()">Register</a></p>
-                        </div>
+            <div class="sidebar-section-label">Interfaces</div>
+            <nav class="sidebar-nav">
+                <button type="button" class="nav-item active" data-view="patient" onclick="switchWorkspace('patient')">
+                    <i data-lucide="user-check"></i>
+                    <span class="nav-item-meta">
+                        <span data-i18n="nav_patient">Patient Quick Check</span>
+                        <small data-i18n="nav_patient_sub">4-step guided intake</small>
+                    </span>
+                </button>
+
+                <button type="button" class="nav-item" data-view="clinic" onclick="switchWorkspace('clinic')">
+                    <i data-lucide="stethoscope"></i>
+                    <span class="nav-item-meta">
+                        <span data-i18n="nav_clinic">Doctor / Clinic Console</span>
+                        <small data-i18n="nav_clinic_sub">Rapid vitals + Lab OCR</small>
+                    </span>
+                </button>
+
+                <button type="button" class="nav-item" data-view="whatif" onclick="switchWorkspace('whatif')">
+                    <i data-lucide="sliders-horizontal"></i>
+                    <span class="nav-item-meta">
+                        <span data-i18n="nav_whatif">What-If Prevention Lab</span>
+                        <small data-i18n="nav_whatif_sub">Live risk sliders</small>
+                    </span>
+                </button>
+
+                <button type="button" class="nav-item" data-view="triage" onclick="switchWorkspace('triage')">
+                    <i data-lucide="mic"></i>
+                    <span class="nav-item-meta">
+                        <span data-i18n="nav_triage">Voice &amp; Symptom Triage</span>
+                        <small data-i18n="nav_triage_sub">Speech AI + red flags</small>
+                    </span>
+                </button>
+
+                <button type="button" class="nav-item" data-view="analytics" onclick="switchWorkspace('analytics')">
+                    <i data-lucide="activity"></i>
+                    <span class="nav-item-meta">
+                        <span data-i18n="nav_analytics">3D Analytics &amp; History</span>
+                        <small data-i18n="nav_analytics_sub">Heart flow + visit compare</small>
+                    </span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button type="button" class="assistant-cta-btn" onclick="openAssistantDrawer()">
+                    <i data-lucide="sparkles"></i>
+                    <span data-i18n="ask_ai_btn">Ask AI Heart Assistant</span>
+                </button>
+                <p class="disclaimer-mini" data-i18n="disclaimer_mini">
+                    Educational screening tool powered by CNN-LSTM. Not a confirmed medical diagnosis; consult a licensed physician.
+                </p>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Column -->
+        <div class="workspace-col">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" class="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Open menu">
+                        <i data-lucide="menu"></i>
+                    </button>
+                    <div class="topbar-title">
+                        <h2 id="topbarTitle">Patient Quick Check</h2>
+                        <p id="topbarSubtitle">Guided 4-step cardiovascular screening with Explainable AI</p>
                     </div>
                 </div>
 
-                <!-- Register Page -->
-                <div id="registerPage" class="page">
-                    <div class="auth-bg">
-                        <canvas id="authCanvas2"></canvas>
+                <div class="topbar-actions">
+                    <button type="button" class="mode-toggle-btn" id="installAppBtn" onclick="installPWA()" style="display:none;" title="Install as App">
+                        <i data-lucide="smartphone"></i>
+                        <span>Install App</span>
+                    </button>
+
+                    <button type="button" class="mode-toggle-btn" id="langToggleBtn" onclick="toggleLanguage()" title="Switch English / Hindi UI">
+                        <i data-lucide="languages"></i>
+                        <span id="langToggleLabel">EN / हिं</span>
+                    </button>
+
+                    <button type="button" class="mode-toggle-btn" id="themeToggleBtn" onclick="toggleLightDarkMode()">
+                        <i data-lucide="moon" id="themeToggleIcon"></i>
+                        <span id="themeToggleLabel">Dark Mode</span>
+                    </button>
+
+                    <div id="guestActions">
+                        <button type="button" class="btn-outline" onclick="openAuthModal('login')">
+                            <i data-lucide="log-in"></i>
+                            <span>Sign In</span>
+                        </button>
                     </div>
-                    <div class="auth-container">
-                        <div class="auth-card">
-                            <div class="auth-header">
-                                <h2>Create Account</h2>
-                                <p>Join CVD Risk Predictor today</p>
+                    <div id="userActions" class="user-badge" style="display:none;">
+                        <span id="navUserName">User</span>
+                        <button type="button" class="btn-pill-danger" onclick="logout()">Logout</button>
+                    </div>
+                </div>
+            </header>
+
+            <main class="workspace-body">
+                <!-- =================================================
+                     INTERFACE 1: PATIENT QUICK CHECK (4-STEP WIZARD)
+                     ================================================= -->
+                <section id="view-patient" class="view-panel active">
+                    <div class="bento-card">
+                        <div class="card-title-bar">
+                            <div>
+                                <h3><i data-lucide="clipboard-check"></i> <span data-i18n="wizard_title">Guided 10-Year Heart Risk Assessment</span></h3>
+                                <p class="card-subtitle" data-i18n="wizard_sub">Answer 4 quick sections in plain English. Your inputs stay synced with the Clinic Console and What-If Lab.</p>
                             </div>
-                            <form onsubmit="handleRegister(event)">
-                                <div class="form-row">
+                            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                                <button type="button" class="btn-ghost" onclick="loadSampleProfile('low')">Load Healthy Sample</button>
+                                <button type="button" class="btn-ghost btn-warn-soft" onclick="loadSampleProfile('high')">Load High-Risk Sample</button>
+                            </div>
+                        </div>
+
+                        <!-- Stepper -->
+                        <div class="wizard-stepper">
+                            <button type="button" class="step-pill active" data-step="1" onclick="goWizardStep(1)">
+                                <span class="step-num">1</span>
+                                <span class="step-text"><strong data-i18n="step1_title">About You</strong><span data-i18n="step1_sub">Age, sex, schooling</span></span>
+                            </button>
+                            <button type="button" class="step-pill" data-step="2" onclick="goWizardStep(2)">
+                                <span class="step-num">2</span>
+                                <span class="step-text"><strong data-i18n="step2_title">Lifestyle</strong><span data-i18n="step2_sub">Smoking habits</span></span>
+                            </button>
+                            <button type="button" class="step-pill" data-step="3" onclick="goWizardStep(3)">
+                                <span class="step-num">3</span>
+                                <span class="step-text"><strong data-i18n="step3_title">Medical History</strong><span data-i18n="step3_sub">BP, diabetes, stroke</span></span>
+                            </button>
+                            <button type="button" class="step-pill" data-step="4" onclick="goWizardStep(4)">
+                                <span class="step-num">4</span>
+                                <span class="step-text"><strong data-i18n="step4_title">Body &amp; Vitals</strong><span data-i18n="step4_sub">BP, labs &amp; BMI helper</span></span>
+                            </button>
+                        </div>
+
+                        <form id="patientWizardForm" onsubmit="submitWizardPrediction(event)">
+                            <!-- Step 1 -->
+                            <div class="wizard-step-pane active" data-pane="1">
+                                <div class="form-group" style="margin-bottom:1rem;">
+                                    <label for="w_patientName"><span data-i18n="lbl_patient_name">Patient Name / Case ID</span> <span class="field-hint">Optional</span></label>
+                                    <input type="text" id="w_patientName" placeholder="e.g. Guest Patient or Case #101" oninput="syncPatientName('w')">
+                                </div>
+                                <div class="grid-3">
                                     <div class="form-group">
-                                        <label for="regFirstName">First Name</label>
-                                        <input type="text" id="regFirstName" placeholder="John">
+                                        <label for="w_age"><span data-i18n="lbl_age">Age</span> <span class="field-hint">18–100 yrs</span></label>
+                                        <input type="number" id="w_age" min="18" max="100" value="50" oninput="syncFromWizard()" required>
                                     </div>
                                     <div class="form-group">
-                                        <label for="regLastName">Last Name</label>
-                                        <input type="text" id="regLastName" placeholder="Doe">
+                                        <label for="w_male" data-i18n="lbl_sex">Biological Sex</label>
+                                        <select id="w_male" onchange="syncFromWizard()">
+                                            <option value="1">Male</option>
+                                            <option value="0">Female</option>
+                                        </select>
                                     </div>
-                                </div>
-                                <div class="form-group">
-                                    <label for="regEmail">Email</label>
-                                    <input type="email" id="regEmail" required placeholder="your@email.com">
-                                </div>
-                                <div class="form-group">
-                                    <label for="regPassword">Password</label>
-                                    <input type="password" id="regPassword" required placeholder="••••••••">
-                                </div>
-                                <div class="form-group">
-                                    <label for="regConfirmPassword">Confirm Password</label>
-                                    <input type="password" id="regConfirmPassword" required placeholder="••••••••">
-                                </div>
-                                <button type="submit" class="btn-primary btn-register">Register</button>
-                            </form>
-                            <p class="auth-toggle">Already have an account? <a href="#" onclick="toggleAuth()">Login</a></p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- App Container (After Login) -->
-            <div id="appContainer" class="app-section" style="display:none;">
-                
-                <!-- Dashboard Page -->
-                <div id="dashboardPage" class="page-content active">
-                    <div class="dashboard-header">
-                        <h2>❤️ Health Dashboard</h2>
-                        <p>Your personalized cardiovascular health overview</p>
-                    </div>
-
-                    <div class="dashboard-grid">
-                        <!-- Risk Score Card (3D) -->
-                        <div class="dashboard-card card-large">
-                            <div class="card-header">Risk Score</div>
-                            <div class="risk-3d-container" id="riskContainer"></div>
-                            <div class="risk-details">
-                                <p class="risk-percentage" id="riskPercentage">0%</p>
-                                <p class="risk-category" id="riskCategory">No Data</p>
-                            </div>
-                        </div>
-
-                        <!-- Health Metrics Card -->
-                        <div class="dashboard-card">
-                            <div class="card-header">📊 Health Metrics</div>
-                            <div class="metrics-grid">
-                                <div class="metric-item">
-                                    <div class="metric-label">Blood Pressure</div>
-                                    <div class="metric-value" id="bpValue">-</div>
-                                </div>
-                                <div class="metric-item">
-                                    <div class="metric-label">Cholesterol</div>
-                                    <div class="metric-value" id="chValue">-</div>
-                                </div>
-                                <div class="metric-item">
-                                    <div class="metric-label">BMI</div>
-                                    <div class="metric-value" id="bmiValue">-</div>
-                                </div>
-                                <div class="metric-item">
-                                    <div class="metric-label">Heart Rate</div>
-                                    <div class="metric-value" id="hrValue">-</div>
+                                    <div class="form-group">
+                                        <label for="w_education" data-i18n="lbl_edu">Highest Schooling Level</label>
+                                        <select id="w_education" onchange="syncFromWizard()">
+                                            <option value="1">Some High School (1)</option>
+                                            <option value="2" selected>High School / GED (2)</option>
+                                            <option value="3">Some College / Diploma (3)</option>
+                                            <option value="4">University Degree (4)</option>
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
 
-                        <!-- 3D Chart Card -->
-                        <div class="dashboard-card card-large">
-                            <div class="card-header">📈 Health Trends (3D)</div>
-                            <div id="chart3d" class="chart-3d-container"></div>
-                        </div>
-
-                        <!-- Recommendations Card -->
-                        <div class="dashboard-card">
-                            <div class="card-header">💡 AI Recommendations</div>
-                            <div class="recommendations-list" id="recommendationsList">
-                                <p class="placeholder">✓ Exercise regularly (30 mins/day)</p>
-                                <p class="placeholder">✓ Reduce salt intake</p>
-                                <p class="placeholder">✓ Monitor blood pressure</p>
+                            <!-- Step 2 -->
+                            <div class="wizard-step-pane" data-pane="2">
+                                <div class="grid-2">
+                                    <div class="form-group">
+                                        <label for="w_currentSmoker" data-i18n="lbl_smoker">Do you currently smoke cigarettes?</label>
+                                        <select id="w_currentSmoker" onchange="syncFromWizard()">
+                                            <option value="0">No — Non-smoker</option>
+                                            <option value="1">Yes — Current smoker</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="w_cigsPerDay"><span data-i18n="lbl_cigs">Cigarettes smoked per day</span> <span class="field-hint">0 if non-smoker</span></label>
+                                        <input type="number" id="w_cigsPerDay" min="0" max="100" value="0" oninput="syncFromWizard()" required>
+                                    </div>
+                                </div>
                             </div>
-                        </div>
+
+                            <!-- Step 3 -->
+                            <div class="wizard-step-pane" data-pane="3">
+                                <div class="grid-2">
+                                    <div class="form-group">
+                                        <label for="w_prevalentHyp" data-i18n="lbl_hyp">Previously diagnosed with High Blood Pressure?</label>
+                                        <select id="w_prevalentHyp" onchange="syncFromWizard()">
+                                            <option value="0">No</option>
+                                            <option value="1">Yes</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="w_BPMeds" data-i18n="lbl_bpmeds">Currently taking Blood Pressure medication?</label>
+                                        <select id="w_BPMeds" onchange="syncFromWizard()">
+                                            <option value="0">No</option>
+                                            <option value="1">Yes</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="w_diabetes" data-i18n="lbl_diab">Diagnosed with Diabetes?</label>
+                                        <select id="w_diabetes" onchange="syncFromWizard()">
+                                            <option value="0">No</option>
+                                            <option value="1">Yes</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="w_prevalentStroke" data-i18n="lbl_stroke">Prior history of Stroke?</label>
+                                        <select id="w_prevalentStroke" onchange="syncFromWizard()">
+                                            <option value="0">No</option>
+                                            <option value="1">Yes</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Step 4 -->
+                            <div class="wizard-step-pane" data-pane="4">
+                                <div class="vital-status-strip">
+                                    <div class="vital-pill-card"><span>Systolic BP</span><strong id="liveBadgeBP" class="status-tag tag-ok">Normal</strong></div>
+                                    <div class="vital-pill-card"><span>Cholesterol</span><strong id="liveBadgeChol" class="status-tag tag-ok">Desirable</strong></div>
+                                    <div class="vital-pill-card"><span>BMI</span><strong id="liveBadgeBMI" class="status-tag tag-warn">Borderline</strong></div>
+                                    <div class="vital-pill-card"><span>Glucose</span><strong id="liveBadgeGluc" class="status-tag tag-ok">Normal</strong></div>
+                                </div>
+
+                                <div class="vital-status-strip" style="grid-template-columns:repeat(2,1fr);">
+                                    <div class="vital-pill-card"><span>Pulse Pressure (Sys - Dia)</span><strong id="liveBadgePP" class="mono status-tag tag-ok">40 mmHg</strong></div>
+                                    <div class="vital-pill-card"><span>Mean Arterial Pressure (MAP)</span><strong id="liveBadgeMAP" class="mono status-tag tag-ok">93.3 mmHg</strong></div>
+                                </div>
+
+                                <div id="bpWarningBanner" class="emergency-alert" style="display:none;">
+                                    Systolic BP (upper number) must be higher than Diastolic BP (lower number). Please verify your reading.
+                                </div>
+
+                                <div class="bmi-helper-box">
+                                    <strong style="font-size:0.86rem;">Quick BMI Calculator (Optional)</strong>
+                                    <div class="bmi-helper-row">
+                                        <div class="form-group">
+                                            <label for="bmiHeightCm">Height (cm)</label>
+                                            <input type="number" id="bmiHeightCm" min="100" max="240" placeholder="e.g. 172">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="bmiWeightKg">Weight (kg)</label>
+                                            <input type="number" id="bmiWeightKg" min="30" max="250" placeholder="e.g. 74">
+                                        </div>
+                                        <button type="button" class="btn-ghost" onclick="computeAndFillBMI()">Calculate BMI</button>
+                                    </div>
+                                </div>
+
+                                <div class="grid-3">
+                                    <div class="form-group">
+                                        <label for="w_sysBP"><span data-i18n="lbl_sysbp">Systolic BP</span> <span class="field-hint">Upper number (mmHg)</span></label>
+                                        <input type="number" id="w_sysBP" min="80" max="300" step="0.1" value="120" oninput="syncFromWizard()" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="w_diaBP"><span data-i18n="lbl_diabp">Diastolic BP</span> <span class="field-hint">Lower number (mmHg)</span></label>
+                                        <input type="number" id="w_diaBP" min="50" max="200" step="0.1" value="80" oninput="syncFromWizard()" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="w_totChol"><span data-i18n="lbl_chol">Total Cholesterol</span> <span class="field-hint">mg/dL</span></label>
+                                        <input type="number" id="w_totChol" min="100" max="600" value="200" oninput="syncFromWizard()" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="w_BMI"><span data-i18n="lbl_bmi">Body Mass Index (BMI)</span> <span class="field-hint">kg/m²</span></label>
+                                        <input type="number" id="w_BMI" min="15" max="60" step="0.1" value="25.0" oninput="syncFromWizard()" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="w_heartRate"><span data-i18n="lbl_hr">Resting Heart Rate</span> <span class="field-hint">bpm</span></label>
+                                        <input type="number" id="w_heartRate" min="40" max="200" value="75" oninput="syncFromWizard()" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="w_glucose"><span data-i18n="lbl_gluc">Fasting Glucose</span> <span class="field-hint">mg/dL</span></label>
+                                        <input type="number" id="w_glucose" min="50" max="400" value="80" oninput="syncFromWizard()" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="wizard-nav-footer">
+                                <button type="button" class="btn-ghost" id="wizPrevBtn" onclick="stepWizard(-1)" disabled>
+                                    <i data-lucide="arrow-left"></i> <span data-i18n="btn_back">Back</span>
+                                </button>
+                                <div style="display:flex;gap:0.65rem;">
+                                    <button type="button" class="btn-secondary" id="wizNextBtn" onclick="stepWizard(1)">
+                                        <span data-i18n="btn_continue">Continue</span> <i data-lucide="arrow-right"></i>
+                                    </button>
+                                    <button type="submit" class="btn-primary" id="wizSubmitBtn" style="display:none;">
+                                        <i data-lucide="shield-check"></i> <span data-i18n="btn_calculate">Calculate 10-Year CVD Risk</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
                     </div>
-                </div>
 
-                <!-- Predict Page -->
-                <div id="predictPage" class="page-content">
-                    <div class="predict-header">
-                        <h2>🏥 CVD Risk Prediction</h2>
-                        <p>Enter your health information for an accurate prediction</p>
-                    </div>
+                    <!-- Patient Result Bento (Gauge + Explainable AI Drivers + Recommendations) -->
+                    <div id="patientResultContainer" style="display:none;"></div>
+                </section>
 
-                    <div class="predict-container">
-                        <div class="prediction-form-section">
-                            <form id="predictionForm" onsubmit="handlePredict(event)">
-                                <div class="form-tabs">
-                                    <button type="button" class="tab-btn active" onclick="switchTab('personal')" data-tab="personal">Personal</button>
-                                    <button type="button" class="tab-btn" onclick="switchTab('lifestyle')" data-tab="lifestyle">Lifestyle</button>
-                                    <button type="button" class="tab-btn" onclick="switchTab('medical')" data-tab="medical">Medical</button>
-                                    <button type="button" class="tab-btn" onclick="switchTab('vitals')" data-tab="vitals">Vitals</button>
+                <!-- =================================================
+                     INTERFACE 2: DOCTOR / CLINIC CONSOLE + LAB OCR
+                     ================================================= -->
+                <section id="view-clinic" class="view-panel">
+                    <div class="clinic-grid">
+                        <div class="bento-card">
+                            <div class="card-title-bar">
+                                <div>
+                                    <h3><i data-lucide="file-spreadsheet"></i> <span data-i18n="clinic_title">Rapid Clinical Intake</span></h3>
+                                    <p class="card-subtitle" data-i18n="clinic_sub">Single-screen Framingham input table for clinicians and health workers.</p>
                                 </div>
-
-                                <div class="form-section active" id="personalTab">
-                                    <h3>Personal Information</h3>
-                                    <div class="form-row">
-                                        <div class="form-group">
-                                            <label for="age">Age</label>
-                                            <input type="number" id="age" min="18" max="120" required>
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="gender">Gender</label>
-                                            <select id="gender" required>
-                                                <option value="">Select...</option>
-                                                <option value="M">Male</option>
-                                                <option value="F">Female</option>
-                                            </select>
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="education">Education Level</label>
-                                            <select id="education" required>
-                                                <option value="">Select...</option>
-                                                <option value="1">Less than 9th grade</option>
-                                                <option value="2">9-11th grade</option>
-                                                <option value="3">High School graduate</option>
-                                                <option value="4">Some college</option>
-                                                <option value="5">College graduate</option>
-                                            </select>
-                                        </div>
-                                    </div>
+                                <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                                    <select id="kioskSpeakLang" style="width:auto;padding:0.42rem 0.65rem;font-size:0.82rem;" aria-label="Readout Language">
+                                        <option value="en">Voice: English</option>
+                                        <option value="hi">Voice: Hindi</option>
+                                    </select>
+                                    <button type="button" class="btn-ghost" onclick="speakLatestAssessment()">
+                                        <i data-lucide="volume-2"></i> Speak Result
+                                    </button>
+                                    <button type="button" class="btn-ghost" onclick="window.print()">
+                                        <i data-lucide="printer"></i> Print
+                                    </button>
                                 </div>
+                            </div>
 
-                                <div class="form-section" id="lifestyleTab">
-                                    <h3>Lifestyle Information</h3>
-                                    <div class="form-row">
-                                        <div class="form-group">
-                                            <label for="smoking">Smoking Status</label>
-                                            <select id="smoking" required>
-                                                <option value="">Select...</option>
-                                                <option value="0">Never smoked</option>
-                                                <option value="1">Quit smoking</option>
-                                                <option value="2">Currently smoking</option>
-                                            </select>
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="cigarettes">Cigarettes per Day</label>
-                                            <input type="number" id="cigarettes" min="0" max="100">
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="alcohol">Alcohol Consumption</label>
-                                            <select id="alcohol" required>
-                                                <option value="">Select...</option>
-                                                <option value="0">None</option>
-                                                <option value="1">Moderate</option>
-                                                <option value="2">Heavy</option>
-                                            </select>
-                                        </div>
-                                    </div>
+                            <form id="clinicForm" onsubmit="submitClinicPrediction(event)">
+                                <div id="clinicBpWarningBanner" class="emergency-alert" style="display:none;">
+                                    Systolic BP must be greater than Diastolic BP.
                                 </div>
-
-                                <div class="form-section" id="medicalTab">
-                                    <h3>Medical History</h3>
-                                    <div class="checkbox-group">
-                                        <label class="checkbox-item">
-                                            <input type="checkbox" id="stroke">
-                                            <span>History of Stroke</span>
-                                        </label>
-                                        <label class="checkbox-item">
-                                            <input type="checkbox" id="hypertension">
-                                            <span>Hypertension</span>
-                                        </label>
-                                        <label class="checkbox-item">
-                                            <input type="checkbox" id="diabetes">
-                                            <span>Diabetes</span>
-                                        </label>
-                                        <label class="checkbox-item">
-                                            <input type="checkbox" id="arthritis">
-                                            <span>Arthritis</span>
-                                        </label>
-                                        <label class="checkbox-item">
-                                            <input type="checkbox" id="kidney">
-                                            <span>Kidney Disease</span>
-                                        </label>
-                                        <label class="checkbox-item">
-                                            <input type="checkbox" id="copd">
-                                            <span>COPD</span>
-                                        </label>
-                                    </div>
+                                <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.85rem;">
+                                    <span class="field-hint">Pulse Pressure: <strong id="clinicPP" class="mono">40 mmHg</strong></span>
+                                    <span class="field-hint">MAP: <strong id="clinicMAP" class="mono">93.3 mmHg</strong></span>
                                 </div>
-
-                                <div class="form-section" id="vitalsTab">
-                                    <h3>Health Vitals</h3>
-                                    <div class="form-row">
-                                        <div class="form-group">
-                                            <label for="sysBP">Systolic BP (mmHg)</label>
-                                            <input type="number" id="sysBP" min="60" max="250" required>
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="diaBP">Diastolic BP (mmHg)</label>
-                                            <input type="number" id="diaBP" min="40" max="150" required>
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="cholesterol">Total Cholesterol (mg/dL)</label>
-                                            <input type="number" id="cholesterol" min="100" max="400" required>
-                                        </div>
-                                    </div>
-                                    <div class="form-row">
-                                        <div class="form-group">
-                                            <label for="bmi">BMI (kg/m²)</label>
-                                            <input type="number" id="bmi" min="10" max="60" step="0.1" required>
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="heartRate">Heart Rate (bpm)</label>
-                                            <input type="number" id="heartRate" min="40" max="200" required>
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="glucose">Fasting Glucose (mg/dL)</label>
-                                            <input type="number" id="glucose" min="60" max="400" required>
-                                        </div>
-                                    </div>
+                                <div class="form-group" style="margin-bottom:0.85rem;">
+                                    <label for="c_patientName"><span data-i18n="lbl_patient_name">Patient Name / Case ID</span></label>
+                                    <input type="text" id="c_patientName" placeholder="e.g. Ramesh Kumar / OPD-42" oninput="syncPatientName('c')">
                                 </div>
-
-                                <button type="submit" class="btn-primary btn-predict">🔍 Predict Risk</button>
+                                <div class="grid-3">
+                                    <div class="form-group"><label for="c_age" data-i18n="lbl_age">Age</label><input type="number" id="c_age" min="18" max="100" value="50" oninput="syncFromClinic()" required></div>
+                                    <div class="form-group"><label for="c_male" data-i18n="lbl_sex">Sex</label><select id="c_male" onchange="syncFromClinic()"><option value="1">Male</option><option value="0">Female</option></select></div>
+                                    <div class="form-group"><label for="c_education" data-i18n="lbl_edu">Education (1–4)</label><input type="number" id="c_education" min="1" max="4" step="0.1" value="2.0" oninput="syncFromClinic()" required></div>
+                                    <div class="form-group"><label for="c_currentSmoker" data-i18n="lbl_smoker">Current Smoker</label><select id="c_currentSmoker" onchange="syncFromClinic()"><option value="0">No</option><option value="1">Yes</option></select></div>
+                                    <div class="form-group"><label for="c_cigsPerDay" data-i18n="lbl_cigs">Cigs / Day</label><input type="number" id="c_cigsPerDay" min="0" max="100" value="0" oninput="syncFromClinic()" required></div>
+                                    <div class="form-group"><label for="c_BPMeds" data-i18n="lbl_bpmeds">BP Meds</label><select id="c_BPMeds" onchange="syncFromClinic()"><option value="0">No</option><option value="1">Yes</option></select></div>
+                                    <div class="form-group"><label for="c_prevalentStroke" data-i18n="lbl_stroke">Stroke Hx</label><select id="c_prevalentStroke" onchange="syncFromClinic()"><option value="0">No</option><option value="1">Yes</option></select></div>
+                                    <div class="form-group"><label for="c_prevalentHyp" data-i18n="lbl_hyp">Hypertension Hx</label><select id="c_prevalentHyp" onchange="syncFromClinic()"><option value="0">No</option><option value="1">Yes</option></select></div>
+                                    <div class="form-group"><label for="c_diabetes" data-i18n="lbl_diab">Diabetes</label><select id="c_diabetes" onchange="syncFromClinic()"><option value="0">No</option><option value="1">Yes</option></select></div>
+                                    <div class="form-group"><label for="c_totChol" data-i18n="lbl_chol">Total Chol (mg/dL)</label><input type="number" id="c_totChol" min="100" max="600" value="200" oninput="syncFromClinic()" required></div>
+                                    <div class="form-group"><label for="c_sysBP" data-i18n="lbl_sysbp">Sys BP (mmHg)</label><input type="number" id="c_sysBP" min="80" max="300" step="0.1" value="120" oninput="syncFromClinic()" required></div>
+                                    <div class="form-group"><label for="c_diaBP" data-i18n="lbl_diabp">Dia BP (mmHg)</label><input type="number" id="c_diaBP" min="50" max="200" step="0.1" value="80" oninput="syncFromClinic()" required></div>
+                                    <div class="form-group"><label for="c_BMI" data-i18n="lbl_bmi">BMI (kg/m²)</label><input type="number" id="c_BMI" min="15" max="60" step="0.1" value="25.0" oninput="syncFromClinic()" required></div>
+                                    <div class="form-group"><label for="c_heartRate" data-i18n="lbl_hr">Heart Rate (bpm)</label><input type="number" id="c_heartRate" min="40" max="200" value="75" oninput="syncFromClinic()" required></div>
+                                    <div class="form-group"><label for="c_glucose" data-i18n="lbl_gluc">Glucose (mg/dL)</label><input type="number" id="c_glucose" min="50" max="400" value="80" oninput="syncFromClinic()" required></div>
+                                </div>
+                                <button type="submit" class="btn-primary mt-1" style="width:100%;">
+                                    <i data-lucide="zap"></i> Run Clinical Risk Prediction
+                                </button>
                             </form>
                         </div>
 
-                        <!-- Prediction Result Section -->
-                        <div class="prediction-result-section" id="resultSection" style="display:none;">
-                            <div class="result-card">
-                                <div class="result-header">
-                                    <h3>Your Prediction Result</h3>
+                        <!-- Lab Report Vision OCR & Camera Capture -->
+                        <div class="bento-card">
+                            <div class="card-title-bar">
+                                <div>
+                                    <h3><i data-lucide="scan-line"></i> <span data-i18n="ocr_title">Lab Report Scanner &amp; Camera</span></h3>
+                                    <p class="card-subtitle" data-i18n="ocr_sub">Snap or upload a blood test report to extract vitals directly into the form.</p>
                                 </div>
-                                <div class="result-body">
-                                    <div class="result-score-container">
-                                        <div id="resultRiskMeter" class="risk-meter"></div>
-                                        <div class="result-text">
-                                            <p class="result-percentage" id="resultPercentage">0%</p>
-                                            <p class="result-category" id="resultCategory">Low Risk</p>
-                                        </div>
+                            </div>
+
+                            <div class="ocr-dropzone">
+                                <div class="camera-frame">
+                                    <video id="cameraVideo" autoplay playsinline muted style="display:none;"></video>
+                                    <canvas id="cameraCanvas" style="display:none;"></canvas>
+                                    <img id="capturedPhotoImg" alt="Lab report preview" style="display:none;">
+                                    <div id="cameraPlaceholder" class="camera-empty">
+                                        No image captured yet. Use camera or upload a lab report image.
                                     </div>
-                                    <div class="result-description" id="resultDescription"></div>
+                                </div>
+
+                                <div class="ocr-actions">
+                                    <button type="button" id="startCameraBtn" class="btn-primary" onclick="startWebcam()">
+                                        <i data-lucide="camera"></i> Start Camera
+                                    </button>
+                                    <button type="button" id="capturePhotoBtn" class="btn-secondary" onclick="capturePhoto()" disabled>
+                                        Capture
+                                    </button>
+                                    <button type="button" id="stopCameraBtn" class="btn-ghost" onclick="stopWebcam()" style="display:none;">Stop</button>
+                                    <label class="btn-ghost" style="cursor:pointer;">
+                                        <i data-lucide="upload"></i> Upload Report
+                                        <input type="file" id="cameraFileInput" accept="image/*" capture="environment" onchange="handleCameraFileUpload(event)" hidden>
+                                    </label>
+                                </div>
+
+                                <button type="button" id="runOcrBtn" class="btn-secondary mt-1" style="width:100%;display:none;" onclick="extractLabReportVitals()">
+                                    <i data-lucide="sparkles"></i> Extract Vitals from Image (AI OCR)
+                                </button>
+
+                                <div id="ocrStatusBox" class="ocr-status-box" style="display:none;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="clinicResultContainer" style="display:none;"></div>
+                </section>
+
+                <!-- =================================================
+                     INTERFACE 3: WHAT-IF PREVENTION LAB
+                     ================================================= -->
+                <section id="view-whatif" class="view-panel">
+                    <div class="bento-card">
+                        <div class="card-title-bar">
+                            <div>
+                                <h3><i data-lucide="sliders-horizontal"></i> <span data-i18n="whatif_title">Interactive What-If Prevention Lab</span></h3>
+                                <p class="card-subtitle" data-i18n="whatif_sub">Adjust modifiable lifestyle and clinical targets to simulate how the CNN-LSTM risk score responds in real time.</p>
+                            </div>
+                            <button type="button" class="btn-ghost" onclick="resetWhatIfToCurrent()">
+                                <i data-lucide="rotate-ccw"></i> Sync from Current Profile
+                            </button>
+                        </div>
+
+                        <div class="whatif-layout">
+                            <div>
+                                <div class="slider-control">
+                                    <div class="slider-top"><label for="sim_sysBP" data-i18n="sim_bp">Systolic Blood Pressure</label><span id="simVal_sysBP">145 mmHg</span></div>
+                                    <input type="range" id="sim_sysBP" min="95" max="220" step="1" value="145" oninput="onWhatIfSliderInput()">
+                                </div>
+                                <div class="slider-control">
+                                    <div class="slider-top"><label for="sim_totChol" data-i18n="sim_chol">Total Cholesterol</label><span id="simVal_totChol">235 mg/dL</span></div>
+                                    <input type="range" id="sim_totChol" min="120" max="380" step="1" value="235" oninput="onWhatIfSliderInput()">
+                                </div>
+                                <div class="slider-control">
+                                    <div class="slider-top"><label for="sim_BMI" data-i18n="sim_bmi">Body Mass Index (BMI)</label><span id="simVal_BMI">29.4</span></div>
+                                    <input type="range" id="sim_BMI" min="17" max="45" step="0.1" value="29.4" oninput="onWhatIfSliderInput()">
+                                </div>
+                                <div class="slider-control">
+                                    <div class="slider-top"><label for="sim_cigsPerDay" data-i18n="sim_cigs">Cigarettes per Day</label><span id="simVal_cigsPerDay">10 / day</span></div>
+                                    <input type="range" id="sim_cigsPerDay" min="0" max="40" step="1" value="10" oninput="onWhatIfSliderInput()">
+                                </div>
+                                <div class="slider-control">
+                                    <div class="slider-top"><label for="sim_glucose" data-i18n="sim_gluc">Fasting Glucose</label><span id="simVal_glucose">112 mg/dL</span></div>
+                                    <input type="range" id="sim_glucose" min="65" max="280" step="1" value="112" oninput="onWhatIfSliderInput()">
+                                </div>
+                                <div class="slider-control">
+                                    <div class="slider-top"><label for="sim_heartRate" data-i18n="sim_hr">Resting Heart Rate</label><span id="simVal_heartRate">82 bpm</span></div>
+                                    <input type="range" id="sim_heartRate" min="50" max="130" step="1" value="82" oninput="onWhatIfSliderInput()">
+                                </div>
+
+                                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem;">
+                                    <button type="button" class="btn-ghost" onclick="applyIdealPreset()">Apply Ideal Targets Preset</button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="compare-boxes">
+                                    <div class="compare-tile">
+                                        <span>Baseline Risk</span>
+                                        <strong id="simBaselinePct">--%</strong>
+                                        <small id="simBaselineCat" class="status-tag tag-warn">--</small>
+                                    </div>
+                                    <div class="compare-tile">
+                                        <span>Simulated Risk</span>
+                                        <strong id="simNewPct">--%</strong>
+                                        <small id="simNewCat" class="status-tag tag-ok">--</small>
+                                    </div>
+                                </div>
+
+                                <div id="simDeltaBanner" class="delta-banner tag-ok">
+                                    Adjust any slider to simulate risk reduction
+                                </div>
+
+                                <div class="bento-card" style="background:var(--bg-subtle);">
+                                    <h4 style="font-size:0.95rem;margin-bottom:0.4rem;">Simulated Risk Drivers</h4>
+                                    <div id="simDriversList" class="drivers-list"></div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
+                </section>
 
-                <!-- Analytics Page -->
-                <div id="analyticsPage" class="page-content">
-                    <div class="analytics-header">
-                        <h2>📊 Health Analytics</h2>
-                        <p>Visualize your health data over time</p>
+                <!-- =================================================
+                     INTERFACE 4: VOICE AI & SYMPTOM TRIAGE
+                     ================================================= -->
+                <section id="view-triage" class="view-panel">
+                    <div class="triage-split">
+                        <!-- Symptom Triage -->
+                        <div class="bento-card">
+                            <div class="card-title-bar">
+                                <div>
+                                    <h3><i data-lucide="shield-alert"></i> <span data-i18n="triage_title">Emergency &amp; Symptom Triage</span></h3>
+                                    <p class="card-subtitle" data-i18n="triage_sub">Select symptoms or type freely to screen red flags and possible conditions.</p>
+                                </div>
+                                <div style="display:flex;gap:0.4rem;">
+                                    <button type="button" class="btn-ghost" onclick="fillSymptomExample('viral')">Fever Sample</button>
+                                    <button type="button" class="btn-ghost btn-warn-soft" onclick="fillSymptomExample('heart')">Cardiac Alert</button>
+                                    <button type="button" class="btn-ghost" onclick="clearSymptoms()">Clear</button>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <input type="text" id="symptomFilter" placeholder="Filter symptoms (e.g. chest pain, fever, dizziness)..." oninput="filterSymptomChips()">
+                            </div>
+
+                            <div id="symptomChipsContainer" class="symptom-chips-wrap"></div>
+                            <p class="field-hint"><span id="selectedSymptomCount" class="mono">0</span> selected · Dashed chips mark emergency red flags</p>
+
+                            <div class="form-group mt-1">
+                                <label for="symptomFreeText">Describe symptoms in your own words</label>
+                                <textarea id="symptomFreeText" rows="3" placeholder="Example: I have fever, cough, body pain and headache since yesterday."></textarea>
+                            </div>
+
+                            <button type="button" class="btn-primary mt-1" style="width:100%;" onclick="checkSymptoms()">
+                                <i data-lucide="search-check"></i> Check Possible Conditions
+                            </button>
+
+                            <div id="symptomResultContainer" class="mt-1" style="display:none;"></div>
+                        </div>
+
+                        <!-- Voice AI Intake -->
+                        <div class="bento-card">
+                            <div class="card-title-bar">
+                                <div>
+                                    <h3><i data-lucide="mic"></i> <span data-i18n="voice_title">Voice AI Feature Extractor</span></h3>
+                                    <p class="card-subtitle" data-i18n="voice_sub">Speak naturally in English or Hindi — AI extracts 15 features automatically.</p>
+                                </div>
+                                <button type="button" class="btn-ghost" onclick="fillVoiceSample()">Sample Transcript</button>
+                            </div>
+
+                            <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.9rem;">
+                                <select id="voiceLangSelect" style="width:auto;" aria-label="Voice Language">
+                                    <option value="en-US">English (US)</option>
+                                    <option value="hi-IN">Hindi (IN)</option>
+                                </select>
+                                <button type="button" id="micRecordBtn" class="btn-primary" onclick="toggleVoiceRecording()">
+                                    <i data-lucide="mic"></i> Start Recording
+                                </button>
+                                <div id="voiceWaveform" class="waveform-bars" aria-hidden="true">
+                                    <span></span><span></span><span></span><span></span><span></span>
+                                </div>
+                            </div>
+                            <p id="micStatusText" class="field-hint" style="margin-bottom:0.75rem;">Ready to listen (or type health details below)</p>
+
+                            <div class="form-group">
+                                <label for="voiceTranscript">Health Transcript</label>
+                                <textarea id="voiceTranscript" rows="4" placeholder="Example: Male, age 52, BMI 29.4, BP 145 over 92, smoker 10 cigarettes per day, cholesterol 235, glucose 112, heart rate 82."></textarea>
+                            </div>
+
+                            <button type="button" class="btn-secondary mt-1" style="width:100%;" onclick="runVoiceExtractionAndPredict()">
+                                <i data-lucide="sparkles"></i> Extract 15 Features &amp; Predict Risk
+                            </button>
+
+                            <div id="voiceExtractedBox" class="mt-1" style="display:none;">
+                                <div style="display:flex;justify-content:space-between;align-items:center;">
+                                    <strong style="font-size:0.86rem;">Extracted Features <span id="extractionSourceBadge" class="status-tag tag-ok"></span></strong>
+                                    <button type="button" class="btn-ghost" onclick="applyVoiceFeaturesToForm()">Open in What-If / Wizard</button>
+                                </div>
+                                <div id="voiceFeaturesGrid" class="features-mini-grid"></div>
+                            </div>
+
+                            <div id="voiceResultContainer" class="mt-1" style="display:none;"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =================================================
+                     INTERFACE 5: 3D ANALYTICS & HISTORY
+                     ================================================= -->
+                <section id="view-analytics" class="view-panel">
+                    <div class="analytics-bento">
+                        <div class="bento-card">
+                            <div class="card-title-bar">
+                                <div>
+                                    <h3><i data-lucide="box"></i> <span data-i18n="analytics_3d_title">3D Heart &amp; Artery Flow</span></h3>
+                                    <p class="card-subtitle" data-i18n="analytics_3d_sub">Beats at your BPM · Drag to rotate, scroll to zoom</p>
+                                </div>
+                            </div>
+                            <div class="scene-3d-wrap">
+                                <div class="scene-hud-top">
+                                    <span id="hudBpmBadge" class="hud-badge">72 BPM</span>
+                                    <span id="hudArteryBadge" class="hud-badge hud-ok">Artery Flow: Healthy</span>
+                                </div>
+                                <div class="scene-3d-box" id="riskContainer"></div>
+                            </div>
+                            <div class="scene-controls-bar">
+                                <button type="button" class="btn-ghost" onclick="demo3DState('low')">Demo: Healthy</button>
+                                <button type="button" class="btn-ghost btn-warn-soft" onclick="demo3DState('high')">Demo: High Risk</button>
+                                <button type="button" class="btn-ghost" onclick="reset3DView()">Reset View</button>
+                            </div>
+                            <div style="text-align:center;margin-top:0.85rem;">
+                                <div id="dashRiskPercent" class="mono" style="font-size:2rem;font-weight:800;">--%</div>
+                                <div id="dashRiskLabel" class="field-hint">Run a prediction to view live telemetry</div>
+                            </div>
+                        </div>
+
+                        <div class="bento-card">
+                            <div class="card-title-bar">
+                                <div>
+                                    <h3><i data-lucide="trending-up"></i> Vitals &amp; Trend Benchmarks</h3>
+                                    <p class="card-subtitle">Measured vitals compared against AHA clinical targets</p>
+                                </div>
+                                <div style="display:flex;gap:0.45rem;">
+                                    <button type="button" class="btn-ghost" onclick="exportSessionCsv()">
+                                        <i data-lucide="download"></i> Export CSV
+                                    </button>
+                                    <button type="button" class="btn-ghost" onclick="clearLocalHistory()">Clear</button>
+                                </div>
+                            </div>
+
+                            <div class="grid-4" style="margin-bottom:1rem;">
+                                <div class="target-tile"><span>Blood Pressure</span><strong id="dashBP">--</strong></div>
+                                <div class="target-tile"><span>Cholesterol</span><strong id="dashChol">--</strong></div>
+                                <div class="target-tile"><span>BMI</span><strong id="dashBMI">--</strong></div>
+                                <div class="target-tile"><span>Heart Rate</span><strong id="dashHR">--</strong></div>
+                            </div>
+
+                            <div class="grid-2">
+                                <div>
+                                    <strong style="font-size:0.84rem;">Risk Score History</strong>
+                                    <div class="chart-box"><canvas id="riskHistoryChart"></canvas></div>
+                                </div>
+                                <div>
+                                    <strong style="font-size:0.84rem;">Measured vs. Healthy Target</strong>
+                                    <div class="chart-box"><canvas id="vitalsCompareChart"></canvas></div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="analytics-grid">
-                        <div class="analytics-card">
-                            <div class="chart-header">Risk Score Trend</div>
-                            <canvas id="riskChart"></canvas>
+                    <div class="bento-card mt-15">
+                        <div class="card-title-bar">
+                            <div>
+                                <h3><i data-lucide="git-compare"></i> <span data-i18n="compare_title">Side-by-Side Visit Comparison (Before vs. After)</span></h3>
+                                <p class="card-subtitle" data-i18n="compare_sub">Compare any two saved assessments to track blood pressure, cholesterol, and risk progress.</p>
+                            </div>
                         </div>
-                        <div class="analytics-card">
-                            <div class="chart-header">Health Metrics Comparison</div>
-                            <canvas id="metricsChart"></canvas>
+                        <div class="grid-2" style="margin-bottom:1rem;">
+                            <div class="form-group">
+                                <label for="compareVisitA">Baseline / Earlier Visit (A)</label>
+                                <select id="compareVisitA" onchange="renderVisitComparison()"></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="compareVisitB">Follow-Up / Latest Visit (B)</label>
+                                <select id="compareVisitB" onchange="renderVisitComparison()"></select>
+                            </div>
                         </div>
-                        <div class="analytics-card card-full">
-                            <div class="chart-header">3D Health Overview</div>
-                            <div id="chart3dAnalytics" class="chart-3d-container-large"></div>
+                        <div id="visitComparisonResult" class="grid-4">
+                            <div class="target-tile"><span>Record 2+ predictions</span><strong>Compare Visits</strong></div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Profile Page -->
-                <div id="profilePage" class="page-content">
-                    <div class="profile-header">
-                        <h2>👤 Your Profile</h2>
-                    </div>
-
-                    <div class="profile-container">
-                        <div class="profile-card">
-                            <div class="profile-avatar">
-                                <span id="avatarInitials">U</span>
-                            </div>
-                            <div class="profile-info">
-                                <h3 id="profileName">User Name</h3>
-                                <p id="profileEmail">user@email.com</p>
-                                <p id="profileMemberSince">Member since 2024</p>
+                    <div class="bento-card mt-15">
+                        <div class="card-title-bar">
+                            <h3><i data-lucide="history"></i> <span data-i18n="history_title">Assessment History</span></h3>
+                            <div style="display:flex;align-items:center;gap:0.5rem;">
+                                <label for="historyPatientFilter" class="field-hint">Filter Patient:</label>
+                                <select id="historyPatientFilter" style="width:auto;padding:0.4rem 0.7rem;font-size:0.84rem;" onchange="onPatientFilterChange()">
+                                    <option value="all">All Patients</option>
+                                </select>
                             </div>
                         </div>
-
-                        <div class="profile-stats">
-                            <div class="stat-box">
-                                <div class="stat-number" id="predictionCount">0</div>
-                                <div class="stat-label">Predictions</div>
-                            </div>
-                            <div class="stat-box">
-                                <div class="stat-number" id="lastPredictionDate">-</div>
-                                <div class="stat-label">Last Prediction</div>
-                            </div>
-                            <div class="stat-box">
-                                <div class="stat-number" id="averageRisk">-</div>
-                                <div class="stat-label">Average Risk</div>
-                            </div>
-                        </div>
-
-                        <div class="profile-actions">
-                            <button onclick="exportData()" class="btn-secondary">📥 Export Data</button>
-                            <button onclick="logout()" class="btn-danger">Logout</button>
+                        <div style="overflow-x:auto;">
+                            <table class="history-table">
+                                <thead>
+                                    <tr><th>#</th><th>Patient</th><th>Timestamp</th><th>Risk %</th><th>Level</th><th>BP</th><th>Cholesterol</th><th>BMI</th></tr>
+                                </thead>
+                                <tbody id="historyTableBody">
+                                    <tr><td colspan="8" class="field-hint">No assessments yet.</td></tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
-                </div>
-            </div>
-        </main>
 
-        <!-- Loading Spinner -->
-        <div id="loadingSpinner" class="loading-spinner" style="display:none;">
-            <div class="spinner"></div>
-            <p>Processing...</p>
+                    <div class="bento-card mt-15">
+                        <div class="card-title-bar">
+                            <div>
+                                <h3><i data-lucide="check-square"></i> <span data-i18n="habit_title">Daily Heart-Health Action Tracker</span></h3>
+                                <p class="card-subtitle" data-i18n="habit_sub">Check off today's prevention goals — progress saves automatically in your browser.</p>
+                            </div>
+                            <button type="button" class="btn-ghost" onclick="resetHabitsToday()">Reset Today</button>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;font-size:0.84rem;font-weight:600;">
+                            <span>Daily Completion</span>
+                            <span id="habitProgressText" class="mono">0 / 5 (0%)</span>
+                        </div>
+                        <div class="progress-track">
+                            <div id="habitProgressFill" class="progress-fill" style="width:0%;"></div>
+                        </div>
+                        <div id="habitChecklistContainer" class="habit-list"></div>
+                    </div>
+
+                    <div class="grid-2 mt-15">
+                        <div class="bento-card">
+                            <h3 style="font-size:1.05rem;margin-bottom:0.85rem;">Clinical Targets</h3>
+                            <div class="grid-2">
+                                <div class="target-tile"><span>Systolic BP</span><strong>&lt; 130 mmHg</strong></div>
+                                <div class="target-tile"><span>Total Cholesterol</span><strong>&lt; 200 mg/dL</strong></div>
+                                <div class="target-tile"><span>Ideal BMI</span><strong>18.5 – 24.9</strong></div>
+                                <div class="target-tile"><span>Resting Pulse</span><strong>60 – 100 bpm</strong></div>
+                                <div class="target-tile"><span>Weekly Activity</span><strong>150 min/wk</strong></div>
+                                <div class="target-tile"><span>Restorative Sleep</span><strong>7 – 9 hrs</strong></div>
+                            </div>
+                        </div>
+
+                        <div class="bento-card">
+                            <h3 style="font-size:1.05rem;margin-bottom:0.85rem;">Trusted Medical Resources</h3>
+                            <a class="resource-link" href="https://www.heart.org/" target="_blank" rel="noopener noreferrer">
+                                <span>American Heart Association</span><i data-lucide="external-link"></i>
+                            </a>
+                            <a class="resource-link" href="https://www.mayoclinic.org/diseases-conditions/heart-disease/" target="_blank" rel="noopener noreferrer">
+                                <span>Mayo Clinic — Heart Disease Guide</span><i data-lucide="external-link"></i>
+                            </a>
+                            <a class="resource-link" href="https://www.cdc.gov/heartdisease/" target="_blank" rel="noopener noreferrer">
+                                <span>CDC — Heart Disease Prevention</span><i data-lucide="external-link"></i>
+                            </a>
+                            <a class="resource-link" href="https://www.who.int/health-topics/cardiovascular-diseases/" target="_blank" rel="noopener noreferrer">
+                                <span>WHO — Cardiovascular Health</span><i data-lucide="external-link"></i>
+                            </a>
+                        </div>
+                    </div>
+                </section>
+            </main>
         </div>
-
-        <!-- Toast Notification -->
-        <div id="toast" class="toast"></div>
     </div>
 
-    <!-- Scripts -->
-    <script src="3d-scene.js"></script>
-    <script src="auth.js"></script>
-    <script src="app.js"></script>
+    <!-- Slide-Over AI Heart Assistant Drawer -->
+    <div id="assistantBackdrop" class="drawer-backdrop" onclick="if(event.target===this) closeAssistantDrawer()">
+        <div class="assistant-drawer">
+            <div class="drawer-header">
+                <div style="display:flex;align-items:center;gap:0.55rem;">
+                    <i data-lucide="sparkles" style="color:var(--blue);"></i>
+                    <div>
+                        <strong style="display:block;font-size:0.98rem;">AI Heart Assistant</strong>
+                        <small class="field-hint">Ask questions about your vitals &amp; risk score</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-ghost" onclick="closeAssistantDrawer()" aria-label="Close">✕</button>
+            </div>
+
+            <div id="assistantMessages" class="drawer-messages">
+                <div class="chat-bubble chat-ai">
+                    Hello! Run a screening or adjust the What-If Lab, then ask me anything about your blood pressure, cholesterol, diet, or questions to bring to your doctor.
+                </div>
+            </div>
+
+            <div class="drawer-prompts">
+                <button type="button" class="btn-ghost" onclick="sendSuggestedQuestion('How can I lower my risk score most effectively?')">How to lower risk?</button>
+                <button type="button" class="btn-ghost" onclick="sendSuggestedQuestion('What diet helps my cholesterol and blood pressure?')">Heart-healthy diet</button>
+                <button type="button" class="btn-ghost" onclick="sendSuggestedQuestion('What questions should I ask my doctor?')">Doctor questions</button>
+            </div>
+
+            <form class="drawer-input-row" onsubmit="handleAssistantSubmit(event)">
+                <input type="text" id="assistantInput" placeholder="Ask about your heart health..." required>
+                <button type="submit" class="btn-secondary">Send</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Optional Sign In / Register Modal -->
+    <div id="authModal" class="modal-overlay">
+        <div class="modal-card">
+            <button type="button" class="modal-close" onclick="closeAuthModal()" aria-label="Close">✕</button>
+            <div class="modal-tabs">
+                <button type="button" id="authTabLogin" class="modal-tab active" onclick="switchAuthMode('login')">Sign In</button>
+                <button type="button" id="authTabRegister" class="modal-tab" onclick="switchAuthMode('register')">Create Account</button>
+            </div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group" style="margin-bottom:0.85rem;">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" required placeholder="your@email.com">
+                </div>
+                <div class="form-group" style="margin-bottom:1rem;">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn-primary" style="width:100%;">Sign In</button>
+            </form>
+
+            <form id="registerForm" onsubmit="handleRegister(event)" style="display:none;">
+                <div class="grid-2" style="margin-bottom:0.85rem;">
+                    <div class="form-group"><label for="regFirstName">First Name</label><input type="text" id="regFirstName" placeholder="John"></div>
+                    <div class="form-group"><label for="regLastName">Last Name</label><input type="text" id="regLastName" placeholder="Doe"></div>
+                </div>
+                <div class="form-group" style="margin-bottom:0.85rem;"><label for="regEmail">Email</label><input type="email" id="regEmail" required placeholder="your@email.com"></div>
+                <div class="form-group" style="margin-bottom:0.85rem;"><label for="regPassword">Password</label><input type="password" id="regPassword" required placeholder="••••••••"></div>
+                <div class="form-group" style="margin-bottom:1rem;"><label for="regConfirmPassword">Confirm Password</label><input type="password" id="regConfirmPassword" required placeholder="••••••••"></div>
+                <button type="submit" class="btn-primary" style="width:100%;">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingSpinner" class="loading-spinner">
+        <div class="spinner"></div>
+        <p id="loadingText">Analyzing...</p>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script defer src="i18n.js"></script>
+    <script defer src="3d-scene.js"></script>
+    <script defer src="auth.js"></script>
+    <script defer src="app.js"></script>
 </body>
 </html>

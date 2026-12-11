@@ -2,6 +2,18 @@
 
 Use Streamlit Community Cloud to make this app public for your teacher.
 
+## Fast Temporary Public Link
+
+For a quick public demo from this laptop, double-click:
+
+```text
+run_public_tunnel.bat
+```
+
+It starts Streamlit and opens a temporary `https://...lhr.life` public URL using
+localhost.run. Keep that command window open while sharing the link. When the
+window is closed, the public link stops working.
+
 ## 1. Upload Project To GitHub
 
 1. Open <https://github.com>
