@@ -8,6 +8,7 @@ const THEME_STORAGE_KEY = 'cvd_theme_mode';
 const LANG_STORAGE_KEY = 'cvd_ui_lang';
 let currentUILang = 'en';
 let latestHistoryList = [];
+let filteredHistoryList = [];
 let deferredInstallPrompt = null;
 
 window.addEventListener('beforeinstallprompt', (e) => {
@@ -139,6 +140,7 @@ function applyLanguage(lang, notify = true) {
     }
     const lbl = document.getElementById('langToggleLabel');
     if (lbl) lbl.textContent = currentUILang === 'hi' ? 'हिन्दी → EN' : 'EN / हिं';
+    renderHabitTracker();
     if (notify) {
         showToast(currentUILang === 'hi' ? 'इंटरफ़ेस हिन्दी में बदला गया' : 'Switched UI to English', 'info');
     }
@@ -193,8 +195,24 @@ function switchWorkspace(view) {
         setTimeout(() => {
             if (typeof init3DScene === 'function') init3DScene();
             loadDashboard();
+            renderHabitTracker();
         }, 60);
     }
+}
+
+function syncPatientName(prefix) {
+    const src = document.getElementById(`${prefix}_patientName`);
+    const other = document.getElementById(`${prefix === 'w' ? 'c' : 'w'}_patientName`);
+    if (src && other) other.value = src.value;
+}
+
+function getActivePatientName() {
+    const cName = document.getElementById('c_patientName')?.value?.trim();
+    const wName = document.getElementById('w_patientName')?.value?.trim();
+    if (cName) return cName;
+    if (wName) return wName;
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    return [user.first_name, user.last_name].filter(Boolean).join(' ') || 'Guest Patient';
 }
 
 // =====================================
@@ -408,11 +426,14 @@ async function runPredictionRequest(payload, targetContainerId) {
 }
 
 function saveAndDisplayPrediction(prediction, containerId) {
+    const patientName = getActivePatientName();
+    prediction.patient_name = patientName;
     lastPredictionResult = prediction;
     renderPredictionBento(prediction, containerId);
 
     const history = JSON.parse(localStorage.getItem(LOCAL_HISTORY_KEY) || '[]');
     history.unshift({
+        patient_name: patientName,
         risk_percentage: prediction.risk_percentage,
         risk_category: prediction.risk_category,
         heart_age: prediction.heart_age,
@@ -420,7 +441,7 @@ function saveAndDisplayPrediction(prediction, containerId) {
         normalized_features: prediction.normalized_features,
         created_at: prediction.created_at || new Date().toISOString()
     });
-    localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(history.slice(0, 20)));
+    localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(history.slice(0, 30)));
     loadDashboard();
 }
 
@@ -1115,8 +1136,7 @@ async function submitAssistantQuestion(question) {
 // =====================================
 async function downloadInstantPdf() {
     if (!lastPredictionResult) return;
-    const user = JSON.parse(localStorage.getItem('user') || '{}');
-    const patientName = [user.first_name, user.last_name].filter(Boolean).join(' ') || 'Patient';
+    const patientName = lastPredictionResult.patient_name || getActivePatientName();
 
     showLoading(true, 'Generating PDF report...');
     try {
@@ -1205,10 +1225,39 @@ async function loadDashboard() {
     }
 
     latestHistoryList = trendItems.slice().reverse();
-    renderHistoryChart(trendItems);
+    populatePatientFilter(latestHistoryList);
+    applyPatientFilterAndRender();
+    renderHabitTracker();
+}
+
+function populatePatientFilter(items) {
+    const sel = document.getElementById('historyPatientFilter');
+    if (!sel) return;
+    const prev = sel.value || 'all';
+    const names = Array.from(new Set(items.map(i => i.patient_name || 'Guest Patient')));
+    sel.innerHTML = `<option value="all">All Patients (${items.length})</option>` +
+        names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+    sel.value = names.includes(prev) ? prev : 'all';
+}
+
+function onPatientFilterChange() {
+    applyPatientFilterAndRender();
+}
+
+function applyPatientFilterAndRender() {
+    const sel = document.getElementById('historyPatientFilter');
+    const chosen = sel?.value || 'all';
+    const filteredDesc = chosen === 'all'
+        ? latestHistoryList
+        : latestHistoryList.filter(i => (i.patient_name || 'Guest Patient') === chosen);
+
+    filteredHistoryList = filteredDesc;
+    const trendAsc = filteredDesc.slice().reverse();
+    const latest = filteredDesc[0] || null;
+    renderHistoryChart(trendAsc);
     renderVitalsCompareChart(latest);
-    renderHistoryTable(latestHistoryList);
-    populateVisitComparison(latestHistoryList);
+    renderHistoryTable(filteredDesc);
+    populateVisitComparison(filteredDesc);
 }
 
 function populateVisitComparison(items) {
@@ -1239,10 +1288,11 @@ async function renderVisitComparison() {
     const selA = document.getElementById('compareVisitA');
     const selB = document.getElementById('compareVisitB');
     const resBox = document.getElementById('visitComparisonResult');
-    if (!selA || !selB || !resBox || latestHistoryList.length < 2) return;
+    const sourceList = filteredHistoryList.length ? filteredHistoryList : latestHistoryList;
+    if (!selA || !selB || !resBox || sourceList.length < 2) return;
 
-    const a = latestHistoryList[parseInt(selA.value, 10)] || latestHistoryList[latestHistoryList.length - 1];
-    const b = latestHistoryList[parseInt(selB.value, 10)] || latestHistoryList[0];
+    const a = sourceList[parseInt(selA.value, 10)] || sourceList[sourceList.length - 1];
+    const b = sourceList[parseInt(selB.value, 10)] || sourceList[0];
     const fa = a.normalized_features || {};
     const fb = b.normalized_features || {};
 
@@ -1400,16 +1450,18 @@ function renderHistoryTable(items) {
     const tbody = document.getElementById('historyTableBody');
     if (!tbody) return;
     if (!items.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="field-hint">No predictions recorded yet.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="field-hint">No predictions recorded yet.</td></tr>`;
         return;
     }
-    tbody.innerHTML = items.slice(0, 8).map((item, idx) => {
+    tbody.innerHTML = items.slice(0, 10).map((item, idx) => {
         const f = item.normalized_features || {};
         const dt = item.created_at ? new Date(item.created_at).toLocaleString() : 'Just now';
         const bp = (f.sysBP && f.diaBP) ? `${Math.round(f.sysBP)}/${Math.round(f.diaBP)}` : '--';
+        const pName = item.patient_name || 'Guest Patient';
         return `
             <tr>
                 <td class="mono">${idx + 1}</td>
+                <td><strong>${escapeHtml(pName)}</strong></td>
                 <td>${escapeHtml(dt)}</td>
                 <td class="mono"><strong>${Number(item.risk_percentage || 0).toFixed(2)}%</strong></td>
                 <td>${escapeHtml(String(item.risk_category || 'low').toUpperCase())}</td>
@@ -1419,6 +1471,62 @@ function renderHistoryTable(items) {
             </tr>
         `;
     }).join('');
+}
+
+const HABIT_ITEMS = [
+    { id: 'walk', en: '30-minute brisk walk or aerobic exercise', hi: '30 मिनट तेज चलना या व्यायाम' },
+    { id: 'salt', en: 'Low-sodium meal (< 2,300 mg salt today)', hi: 'कम नमक वाला भोजन (2,300 mg से कम)' },
+    { id: 'bp', en: 'Measured and logged blood pressure reading', hi: 'ब्लड प्रेशर मापा और नोट किया' },
+    { id: 'smoke', en: 'Smoke-free day (0 cigarettes)', hi: 'धूम्रपान-मुक्त दिन (0 सिगरेट)' },
+    { id: 'sleep', en: '7–8 hours restorative sleep goal', hi: '7–8 घंटे की अच्छी नींद' }
+];
+
+function getHabitState() {
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const saved = JSON.parse(localStorage.getItem('cvd_habit_tracker') || '{}');
+    if (saved.date !== todayKey) {
+        return { date: todayKey, done: {} };
+    }
+    return saved;
+}
+
+function renderHabitTracker() {
+    const box = document.getElementById('habitChecklistContainer');
+    const progText = document.getElementById('habitProgressText');
+    const progFill = document.getElementById('habitProgressFill');
+    if (!box) return;
+
+    const state = getHabitState();
+    let count = 0;
+    box.innerHTML = HABIT_ITEMS.map(item => {
+        const checked = !!state.done[item.id];
+        if (checked) count++;
+        const label = currentUILang === 'hi' ? item.hi : item.en;
+        return `
+            <label class="habit-item ${checked ? 'checked' : ''}">
+                <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleHabit('${item.id}')">
+                <span>${escapeHtml(label)}</span>
+            </label>
+        `;
+    }).join('');
+
+    const pct = Math.round((count / HABIT_ITEMS.length) * 100);
+    if (progText) progText.textContent = `${count} / ${HABIT_ITEMS.length} (${pct}%)`;
+    if (progFill) progFill.style.width = `${pct}%`;
+}
+
+function toggleHabit(id) {
+    const state = getHabitState();
+    state.done[id] = !state.done[id];
+    localStorage.setItem('cvd_habit_tracker', JSON.stringify(state));
+    renderHabitTracker();
+}
+
+function resetHabitsToday() {
+    const todayKey = new Date().toISOString().slice(0, 10);
+    localStorage.setItem('cvd_habit_tracker', JSON.stringify({ date: todayKey, done: {} }));
+    renderHabitTracker();
+    showToast('Daily checklist reset', 'info');
 }
 
 function exportSessionCsv() {
